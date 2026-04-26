@@ -35,6 +35,9 @@ def validar_email(email: str) -> bool:
 def limpar_nome(nome: str) -> str:
     if not nome: #se estiver vázio já é descartado o nome
         return ''
+    #verificar se há apenas letras
+    if not any(letra.isalpha() for letra in nome):
+        return ''
     #retira os espaços do início e do final do nome e retorna o dado com as inicias do nome em maiúsculo
     return nome.title().strip()
 #OBS: tudo que é descartado mais para frente vai para a lista de motivos
@@ -43,7 +46,7 @@ def limpar_nome(nome: str) -> str:
 ############################################################################################################################################
 #=================== parte principal do código, onde vai checar os dados dos clientes e conferir o formato ===============================#
 
-def processar_clintes(lista_clientes: list) -> tuple: #o símbolo -> indica que ele deve retornar o dado seguido da seta, no caso uma tupla
+def processar_clientes(lista_clientes: list) -> tuple: #o símbolo -> indica que ele deve retornar o dado seguido da seta, no caso uma tupla
     #abaixo listas que serão utilizadas para identificar se o cliente é válido ou não
     validos = []
     invalidos = []
@@ -55,7 +58,7 @@ def processar_clintes(lista_clientes: list) -> tuple: #o símbolo -> indica que 
         nome_limpo = limpar_nome(cliente.get('nome','')) #puxa a chave do cliente já faz a limpeza, 
         #adicionando letras maiúsculas no início de cada nome e sobrenome
         if len(nome_limpo) <3: #verifica se tem a quantidade minima de caractteres
-            motivos.append('Nome muito curto ou vázio') #caso não seja um nome válido entra na lista de motivos
+            motivos.append('Nome muito curto, vázio ou inválido') #caso não seja um nome válido entra na lista de motivos
         else:
             cliente_limpo['nome'] = nome_limpo #caso o dado esteja válido,
         #ele adiciona à chave correspondente ao dado e adiciona no dicionário
@@ -81,7 +84,7 @@ def processar_clintes(lista_clientes: list) -> tuple: #o símbolo -> indica que 
         
         #NÚMERO DE TELEFONE:
         if validar_telefone(cliente.get('telefone','')): #pega a chave e começa o processo de validação
-            cliente_limpo['telefone'] = str(cliente.get('telefone', ''))#caso o dado seja válido,
+            cliente_limpo['telefone'] = tratamento(cliente.get('telefone', ''))#caso o dado seja válido,
         #ele adiciona à chave correspondente ao dado e adiciona no dicionário
         else:
             motivos.append('Telefone inválido') #avisa que o dado está inválido
@@ -167,7 +170,7 @@ if __name__ == '__main__': #isso aqui é bom para testes mais seguros
 
     ]
     
-    validos, invalidos = processar_clintes(clientes_teste) #usamos as listas que criamos para produzir o que foi aprovado e desaprovado
+    validos, invalidos = processar_clientes(clientes_teste) #usamos as listas que criamos para produzir o que foi aprovado e desaprovado
     
     #mede a quantidade de válidos e inválidos
     print(f"Clientes válidos: {len(validos)}")
